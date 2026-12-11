@@ -19,7 +19,7 @@ Spawn each role with the Agent tool as `crew:<role>`. The agent files set the mo
 |---|---|---|
 | `crew:researcher` | sonnet, medium | Finds facts the plan depends on |
 | `crew:architect` | opus, high | Writes `plan.md` |
-| `crew:debater` | opus, high | Judges contested forks |
+| `crew:debater` | opus, medium | Judges contested forks |
 | `crew:developer` | opus, medium | Implements the plan, fixes behavioral findings |
 | `crew:junior` | sonnet, low | Fixes `mechanical` findings |
 | `crew:tester` | sonnet, medium | Verifies behavior with tests |

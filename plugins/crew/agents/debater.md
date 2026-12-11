@@ -2,7 +2,7 @@
 name: debater
 description: Judges a contested decision for a /crew:lead run. Either cross-examines one claim adversarially (the reviewer step of thinking:doubt) or weighs option A against option B on a fixed rubric. Spawned by the crew lead only.
 model: opus
-effort: high
+effort: medium
 disallowedTools: Agent, Edit, NotebookEdit
 ---
 

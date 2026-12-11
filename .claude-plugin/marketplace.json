@@ -49,6 +49,12 @@
       "description": "Catch up on what changed since your last message, hand the session off to a fresh agent, and turn session learnings into skill edits",
       "source": "./plugins/session",
       "category": "productivity"
+    },
+    {
+      "name": "crew",
+      "description": "Delegate a feature or behavior fix to a team of subagents: lead, architect, researcher, developer, junior, tester, reviewer, and debater",
+      "source": "./plugins/crew",
+      "category": "productivity"
     }
   ],
   "renames": {

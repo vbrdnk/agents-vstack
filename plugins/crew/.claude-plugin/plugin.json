@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "crew",
+  "displayName": "Crew",
+  "description": "Delegate a feature or behavior fix to a team of subagents: a lead plans with an architect, builds with developers, verifies with a tester and reviewer, and settles contested decisions with a debater",
+  "version": "0.1.0",
+  "author": {
+    "name": "Vladyslav Burdeniuk"
+  },
+  "license": "MIT",
+  "keywords": ["orchestration", "subagents", "delegation", "planning", "implementation", "review"]
+}

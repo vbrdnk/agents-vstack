@@ -26,7 +26,7 @@ Never paste the lead's opinion, preference, or reasoning into a reviewer or deba
 - Say whether it is a lookup or a comparison. For a comparison, list the options and the criteria.
 
 **architect**
-- Read first: `brief.md`, then `research.md` if it exists.
+- Read first: `brief.md`, then each `research*.md` in the run folder, listed by name.
 - Task: "Plan this change. Write plan.md in the format from `<path to references/artifacts.md>`."
 - On a re-plan, add the user's feedback or the verdicts, and the previous plan's path.
 
@@ -39,10 +39,10 @@ Never paste the lead's opinion, preference, or reasoning into a reviewer or deba
 **developer**
 - Read first: `brief.md`, `plan.md`, every `verdict-*.md`.
 - Task: "Implement the tasks in plan.md in order."
-- On a fix round: write to `fix-<n>-dev.md`. Also the findings it owns (copied from `review.md` with their locations), the previous reports, and "fix only these findings".
+- On a fix round: write to `fix-<n>-dev.md`. Also the findings it owns (copied from the latest review file, `review.md` or `review-<n>.md`, with their locations), the previous reports, and "fix only these findings".
 
 **junior**
-- Read first: `review.md`.
+- Read first: the latest review file, `review.md` or `review-<n>.md`.
 - Task: the list of `mechanical` findings it owns, copied with their locations.
 - Write: `fix-<n>-junior.md`.
 

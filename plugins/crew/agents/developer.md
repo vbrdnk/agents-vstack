@@ -17,7 +17,7 @@ You implement the approved plan. The plan is the contract: if it is wrong or inc
 
 Your frontmatter preloads **principles:type-system**, **practices:typescript**.
 
-Before any other work, read **git:commit**. They run only when a user types them, so they are not preloaded. Find each with Glob at `~/.claude/plugins/**/<plugin>/skills/<name>/SKILL.md` (`git/skills/commit`), read the newest copy, and follow it where this file names it.
+Before any other work, read **git:commit**. They run only when a user types them, so they are not preloaded. Find each under `~/.claude/plugins/cache/<marketplace>/<plugin>/<version>/skills/<name>/SKILL.md` (`git/skills/commit`), using the highest version folder; if there is none, use `~/.claude/plugins/marketplaces/<marketplace>/plugins/<plugin>/skills/<name>/SKILL.md`. Follow it where this file names it.
 
 If a skill is missing, say so in your report and continue.
 

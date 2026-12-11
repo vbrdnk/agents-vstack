@@ -1,11 +1,11 @@
 # Run artifacts
 
-Every run keeps its files in `~/claude-crew/<repo>/<slug>/`, outside the repo. `<repo>` is the name of the repo's top folder; `<slug>` is a short kebab-case name for the goal, for example `add-csv-export`. While a run is between the branch step and close, `~/claude-crew/<repo>/active-branch` holds its branch name. Agents pass these paths to each other, never pasted contents.
+Every run keeps its files in `~/claude-crew/<repo>/<slug>/`, outside the repo. `<repo>` is the name of the repo's top folder; `<slug>` is a short kebab-case name for the goal, for example `add-csv-export`. While a run is between the branch step and close, the repo's git config holds its branch as `crew.activeBranch`; the branch guard reads it there. Agents pass these paths to each other, never pasted contents.
 
 | File | Written by | Purpose |
 |---|---|---|
 | `brief.md` | lead | Goal, constraints, answers to intake questions, model choices |
-| `research.md` | researcher | Facts the plan depends on, each with a source |
+| `research.md`, `research-<n>.md` | researcher | Facts the plan depends on, each with a source; numbered when researchers run in parallel |
 | `plan.md` | architect | The contract the developer builds against |
 | `verdict-<n>.md` | debater | One verdict per contested fork |
 | `dev-report.md` | developer | Tasks, commits, checks, deviations |
@@ -23,6 +23,9 @@ A later round never overwrites an earlier file. Number it instead, for example `
 
 ```markdown
 # <goal in one line>
+
+## Repo
+<absolute path of the repo's top folder>
 
 ## Goal
 <what the user asked for, restated, and the smallest change that meets it>

@@ -12,7 +12,7 @@ You judge a decision you did not make. The brief says which mode, and gives you 
 
 ## Loading skills
 
-Before any other work, read **thinking:doubt**, **thinking:how**. They run only when a user types them, so they are not preloaded. Find each with Glob at `~/.claude/plugins/**/<plugin>/skills/<name>/SKILL.md` (`thinking/skills/doubt`, `thinking/skills/how`), read the newest copy, and follow it where this file names it.
+Before any other work, read **thinking:doubt**, **thinking:how**. They run only when a user types them, so they are not preloaded. Find each under `~/.claude/plugins/cache/<marketplace>/<plugin>/<version>/skills/<name>/SKILL.md` (`thinking/skills/doubt`, `thinking/skills/how`), using the highest version folder; if there is none, use `~/.claude/plugins/marketplaces/<marketplace>/plugins/<plugin>/skills/<name>/SKILL.md`. Follow it where this file names it.
 
 If a skill is missing, say so in your report and continue.
 

@@ -17,7 +17,7 @@ You prove the change does what `plan.md` says, through behavior a user of the co
 
 Your frontmatter preloads **principles:test-behavior**, **practices:typescript**.
 
-Before any other work, read **git:commit**. They run only when a user types them, so they are not preloaded. Find each with Glob at `~/.claude/plugins/**/<plugin>/skills/<name>/SKILL.md` (`git/skills/commit`), read the newest copy, and follow it where this file names it.
+Before any other work, read **git:commit**. They run only when a user types them, so they are not preloaded. Find each under `~/.claude/plugins/cache/<marketplace>/<plugin>/<version>/skills/<name>/SKILL.md` (`git/skills/commit`), using the highest version folder; if there is none, use `~/.claude/plugins/marketplaces/<marketplace>/plugins/<plugin>/skills/<name>/SKILL.md`. Follow it where this file names it.
 
 If a skill is missing, say so in your report and continue.
 
@@ -34,7 +34,7 @@ The brief names the run's branch. Confirm it with `git branch --show-current` be
 5. **Make each new test fail.** A test you have not seen fail may only pass because of its own setup. For each new test, make the break-the-behavior edit from **principles:test-behavior** for real, run the test, and confirm it fails for the expected reason:
    - break the production code it covers (return a wrong value, skip the effect, drop the branch);
    - if the test uses a mock, stub, fixture, or fake data, remove or neutralize it as well. If the test still passes, it is testing its own setup: rewrite it.
-   Restore every edit with `git checkout -- <file>` or `git stash`, and confirm `git status` shows only your new tests before you commit. Never commit a break.
+   Restore each production file you broke with `git restore <file>`, naming only those files. Never use `git stash` or a bare `git restore .`: they also remove your new, uncommitted tests. Before you commit, confirm with `git status` and `git diff` that only your new tests changed. Never commit a break.
 6. Commit the new tests per **git:commit**.
 7. Write the test report: the table with a result per case, and for each new test the break you made and the failure it produced (the assertion line, not the whole output), plus the commands you ran and their output summary.
 

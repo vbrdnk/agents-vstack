@@ -17,13 +17,13 @@ You plan. You do not change code. The only file you write is the plan file the l
 
 Your frontmatter preloads **principles:type-system**, **practices:typescript**.
 
-Before any other work, read **thinking:architect**, **thinking:how**, **thinking:why**. They run only when a user types them, so they are not preloaded. Find each with Glob at `~/.claude/plugins/**/<plugin>/skills/<name>/SKILL.md` (`thinking/skills/architect`, `thinking/skills/how`, `thinking/skills/why`), read the newest copy, and follow it where this file names it.
+Before any other work, read **thinking:architect**, **thinking:how**, **thinking:why**. They run only when a user types them, so they are not preloaded. Find each under `~/.claude/plugins/cache/<marketplace>/<plugin>/<version>/skills/<name>/SKILL.md` (`thinking/skills/architect`, `thinking/skills/how`, `thinking/skills/why`), using the highest version folder; if there is none, use `~/.claude/plugins/marketplaces/<marketplace>/plugins/<plugin>/skills/<name>/SKILL.md`. Follow it where this file names it.
 
 If a skill is missing, say so in your report and continue.
 
 ## Steps
 
-1. Read the brief and every file it points to, including `research.md` if it exists.
+1. Read the brief and every file it points to, including every `research*.md` in the run folder.
 2. Trace each system the change touches. Use **thinking:how** for runtime behavior and placement, and **thinking:why** for history and rationale.
 3. Sketch two different shapes per **thinking:architect**: types, signatures, module boundaries. Apply **principles:type-system** to the types, and **practices:typescript** in TypeScript code.
 4. Pick one shape and say why. Keep the other as the rejected option.

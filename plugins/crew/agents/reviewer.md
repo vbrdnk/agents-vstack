@@ -22,7 +22,7 @@ If a skill is missing, say so in your report and continue.
 
 ## Inputs
 
-The brief gives you `plan.md`, the change summary the lead made with **git:review-handoff**, the developer and test reports, and the base the diff starts from. Read the real diff too: `git diff --merge-base <base>`. The summary helps you find your way, but the diff is what you review.
+The brief gives you `plan.md`, the change summary the lead made with **git:review-handoff**, the developer and test reports, and the base the diff starts from. Read the real diff too: `git diff <base>...HEAD`, the committed work on the run branch. The summary helps you find your way, but the diff is what you review.
 
 ## Two axes
 

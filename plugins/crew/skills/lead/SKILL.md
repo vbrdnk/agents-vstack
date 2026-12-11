@@ -29,7 +29,7 @@ Override a model only through the Agent tool's `model` parameter, and record why
 
 ## Skills you use
 
-You follow these skills from this marketplace at the step that names them. All but **writing:unslop** run only when the user types them, so the Skill tool refuses them. Read those from their files instead: find each with Glob at `~/.claude/plugins/**/<plugin>/skills/<name>/SKILL.md`, read the newest copy, and follow it. If one is missing, tell the user which plugin to install.
+You follow these skills from this marketplace at the step that names them. All but **writing:unslop** run only when the user types them, so the Skill tool refuses them. Read those from their files instead: `~/.claude/plugins/cache/<marketplace>/<plugin>/<version>/skills/<name>/SKILL.md`, using the highest version folder, or if there is none, `~/.claude/plugins/marketplaces/<marketplace>/plugins/<plugin>/skills/<name>/SKILL.md`. If one is missing, tell the user which plugin to install.
 
 - **thinking:doubt**: debate step, for one claim.
 - **git:review-handoff**: before review, to summarize the change for the reviewer.
@@ -56,11 +56,13 @@ Copy these steps into your todo list first.
 
 ### 1. Preflight
 
-- Confirm this is a git repo and read `git status`. If the tree has uncommitted changes, ask the user whether to continue: they would end up on the run branch.
-- Pick `<slug>`. The run folder is `~/claude-crew/<repo>/<slug>/`, where `<repo>` is the name of the repo's top folder (`basename "$(git rev-parse --show-toplevel)"`). If that folder already exists, add `-2`, `-3`, and so on to the slug. Create it. Nothing goes inside the repo, so nothing needs ignoring.
+- Confirm this is a git repo. If `git status` shows uncommitted changes, stop and ask the user to commit or stash them first. Never stash, commit, or discard their changes yourself: crew commits must contain only crew work.
+- Check `git config --get crew.activeBranch`. If it is set, another run is active or was stopped in this repo. Find its run folder (the `brief.md` naming this branch) and offer: resume it from its `handoff.md`, or end it by running `git config --unset crew.activeBranch`. Do not start a second run while one is active.
+- Find the default branch: `git symbolic-ref --short refs/remotes/origin/HEAD` without the `origin/` prefix; if that is unset, `git config init.defaultBranch`; if that is unset too, ask the user. Record it in `log.md`.
+- Offer to prune old runs, before creating the new run folder. In `~/claude-crew/<repo>/` (`<repo>` is the name of the repo's top folder), look only at folders whose `brief.md` names this repo's absolute path under **Repo** and a branch under **Branch**. Of those, offer to delete the ones whose branch is merged into the default branch or no longer exists, in one question. Never offer a run that has a `handoff.md` or no branch: it may be resumed. Delete nothing without the user's yes.
+- Pick `<slug>`. The run folder is `~/claude-crew/<repo>/<slug>/`. If it already exists, add `-2`, `-3`, and so on. Create it. Nothing goes inside the repo, so nothing needs ignoring.
 - If writing there asks for permission, tell the user once to add `~/claude-crew` to `permissions.additionalDirectories` in `~/.claude/settings.json`, so later runs do not prompt.
 - Record the current branch and `git rev-parse HEAD` in `log.md` as the base.
-- List earlier runs in `~/claude-crew/<repo>/`. For each, read the branch from its `brief.md`. If that branch is merged into the default branch or no longer exists, offer to delete those run folders, in one question. Delete nothing without the user's yes.
 
 ### 2. Intake
 
@@ -93,8 +95,8 @@ Do not start step 7 without explicit approval in this conversation.
 
 ### 7. Branch
 
-- If the current branch is `main`, `master`, or the default branch (`git symbolic-ref --short refs/remotes/origin/HEAD`), create and check out `crew/<slug>`. Otherwise ask the user whether to work on the current branch or create `crew/<slug>` from it.
-- Write the branch name, alone on one line, to `~/claude-crew/<repo>/active-branch`. While that file exists, this plugin's hook blocks `git commit`, `merge`, `rebase`, `cherry-pick`, `push`, `pull`, `am`, and `revert` on any other branch.
+- If the current branch is `main`, `master`, or the default branch from step 1, create and check out `crew/<slug>`. Otherwise ask the user whether to work on the current branch or create `crew/<slug>` from it.
+- Run `git config crew.activeBranch <branch>`. While it is set, this plugin's hook blocks `git push` entirely, and blocks `commit`, `merge`, `rebase`, `cherry-pick`, `pull`, `am`, and `revert` on any branch but this one.
 - Record the branch in `brief.md`.
 
 ### 8. Build
@@ -124,15 +126,15 @@ Two fix rounds at most. If findings remain after the second round, stop and show
 
 - Read the full diff yourself: `git diff <base>...HEAD`. Run the test suite and typecheck once more.
 - Report to the user in the **session:catchup** shape, through **writing:unslop**: what changed, the branch and commits, the checks with their results, the deviations from the plan, and anything waiting on them. Say plainly what you did not verify.
-- Offer next steps; do not take them: push and open a pull request, an interactive review with **tuicr:review**, or more changes.
 
 ### 13. Close
 
-- Delete `~/claude-crew/<repo>/active-branch`.
+- Run `git config --unset crew.activeBranch`, which turns the branch guard off.
 - Delete `<run folder>/scratch/`. Check `/tmp` for anything a worker report says it created there, and delete that too. Keep the documents (brief, plan, rubrics, verdicts, reports, log) as the record of the run.
 - If a step hit friction (a retry, a workaround, a `BLOCKED` worker, a reverted plan), run **session:reflect** and offer its proposals.
 - Offer to record lasting decisions (each verdict, and plan choices a future change must respect) and lessons in the user's memory system, the way their global instructions (`CLAUDE.md`, `AGENTS.md`) describe it. Never assume a path or a tool. If their instructions describe no memory system, skip this. Write nothing without their confirmation.
+- Offer next steps; do not take them: push and open a pull request, an interactive review with **tuicr:review**, or more changes. Pushing works only now, after the guard is off.
 
 ## Stopping mid-run
 
-If the user wants to stop, follow **session:handoff** and save it as `handoff.md` in the run folder, with the current step and the next action. Leave `~/claude-crew/<repo>/active-branch` in place so the guard stays on, and tell the user that it is on.
+If the user wants to stop, follow **session:handoff** and save it as `handoff.md` in the run folder, with the current step and the next action. Leave `crew.activeBranch` set so the guard stays on, and tell the user that it is on and how to turn it off without resuming: `git config --unset crew.activeBranch` in the repo. The next `/crew:lead` in this repo also offers to resume or end the run.

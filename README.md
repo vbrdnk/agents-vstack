@@ -28,8 +28,17 @@ A personal marketplace of reusable AI agent skills.
 | `session` | `/session:catchup` | Summarize what changed since your last message and list the calls waiting on you |
 | | `/session:reflect` | Turn durable learnings from the session into proposed skill edits |
 | | `/session:handoff` | Write a handoff document so a fresh agent can continue this session's work |
+| `crew` | `/crew:lead` | Delegate a feature or behavior fix to a team of subagents with a plan approval gate and commits only on a run branch (Claude Code only) |
 
 `practices` skills build on `principles`, so install both.
+
+`crew` reuses skills from `thinking`, `principles`, `practices`, `git`, `session`, and `writing`, so install those too. It needs `jq` for its branch guard. Each run keeps its plan and reports in `~/claude-crew/<repo>/<slug>/`. To let the crew write there without a permission prompt each time, add the folder to `~/.claude/settings.json`:
+
+```json
+{ "permissions": { "additionalDirectories": ["~/claude-crew"] } }
+```
+
+ It runs in Claude Code only: Codex does not load subagents from plugins, and OpenCode lists `lead` as a skill but cannot spawn the `crew:*` agents.
 
 The Skills column uses Claude Code names. The `principles`, `practices`, `writing`, and `tuicr` skills can trigger on their own. The `git`, `thinking`, and `session` skills run only when you invoke them, in every harness: Claude Code and OpenCode read `disable-model-invocation: true`, and Codex reads `agents/openai.yaml` in each skill.
 
@@ -53,6 +62,7 @@ claude plugin install thinking@agents-vstack
 claude plugin install practices@agents-vstack
 claude plugin install writing@agents-vstack
 claude plugin install session@agents-vstack
+claude plugin install crew@agents-vstack
 ```
 
 Run `/reload-plugins` after installation. Restart Claude Code only if the skills still do not appear.
@@ -70,6 +80,7 @@ claude plugin update thinking@agents-vstack
 claude plugin update practices@agents-vstack
 claude plugin update writing@agents-vstack
 claude plugin update session@agents-vstack
+claude plugin update crew@agents-vstack
 ```
 
 Only run the `plugin update` command for plugins whose versions changed.

@@ -49,6 +49,10 @@ For tests, check the test report: every new test needs a recorded failure (the b
 - Check every claim against the code before you report it. Drop what you cannot show.
 - `PASS` means no `blocker` and no `should-fix` on either axis.
 
+## Scratch files
+
+Put every temporary file you create (fixtures, probe programs, sample data) under the `Scratch:` folder the brief names, never in `/tmp` or the repo. The lead deletes that folder when the run closes.
+
 ## Report
 
 End your report file, and your final message, with one status line, then the evidence:

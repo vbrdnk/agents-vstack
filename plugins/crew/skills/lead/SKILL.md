@@ -60,6 +60,7 @@ Copy these steps into your todo list first.
 - Pick `<slug>`. The run folder is `~/claude-crew/<repo>/<slug>/`, where `<repo>` is the name of the repo's top folder (`basename "$(git rev-parse --show-toplevel)"`). If that folder already exists, add `-2`, `-3`, and so on to the slug. Create it. Nothing goes inside the repo, so nothing needs ignoring.
 - If writing there asks for permission, tell the user once to add `~/claude-crew` to `permissions.additionalDirectories` in `~/.claude/settings.json`, so later runs do not prompt.
 - Record the current branch and `git rev-parse HEAD` in `log.md` as the base.
+- List earlier runs in `~/claude-crew/<repo>/`. For each, read the branch from its `brief.md`. If that branch is merged into the default branch or no longer exists, offer to delete those run folders, in one question. Delete nothing without the user's yes.
 
 ### 2. Intake
 
@@ -127,8 +128,10 @@ Two fix rounds at most. If findings remain after the second round, stop and show
 
 ### 13. Close
 
-- Delete `~/claude-crew/<repo>/active-branch`. Keep the run folder as the record of the run.
-- If a step hit friction (a retry, a workaround, a `BLOCKED` worker, a reverted plan), run **session:reflect** and offer its proposals. Offer to record lessons in the user's memory system; write nothing without their confirmation.
+- Delete `~/claude-crew/<repo>/active-branch`.
+- Delete `<run folder>/scratch/`. Check `/tmp` for anything a worker report says it created there, and delete that too. Keep the documents (brief, plan, rubrics, verdicts, reports, log) as the record of the run.
+- If a step hit friction (a retry, a workaround, a `BLOCKED` worker, a reverted plan), run **session:reflect** and offer its proposals.
+- Offer to record lasting decisions (each verdict, and plan choices a future change must respect) and lessons in the user's memory system, the way their global instructions (`CLAUDE.md`, `AGENTS.md`) describe it. Never assume a path or a tool. If their instructions describe no memory system, skip this. Write nothing without their confirmation.
 
 ## Stopping mid-run
 

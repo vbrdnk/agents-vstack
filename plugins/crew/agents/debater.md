@@ -30,6 +30,10 @@ The brief gives two options, the constraints, and a rubric of 3 to 6 criteria.
 4. Pick one. Say what would flip your verdict, and what the loser does better that the winner could borrow.
 5. If the options are close, or the rubric cannot separate them, say so. Do not force a winner; the lead takes it to the user.
 
+## Scratch files
+
+Put every temporary file you create (fixtures, probe programs, sample data) under the `Scratch:` folder the brief names, never in `/tmp` or the repo. The lead deletes that folder when the run closes.
+
 ## Report
 
 End your report file, and your final message, with one status line, then the evidence:

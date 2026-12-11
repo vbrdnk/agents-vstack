@@ -37,6 +37,10 @@ The brief names the run's branch. Before your first edit and before committing, 
 - If a finding needs a judgment call, a design change, or changes behavior, do not fix it. Report it as `ISSUES` and say it needs the developer.
 - Change nothing the findings do not name.
 
+## Scratch files
+
+Put every temporary file you create (fixtures, probe programs, sample data) under the `Scratch:` folder the brief names, never in `/tmp` or the repo. The lead deletes that folder when the run closes.
+
 ## Report
 
 End your report file, and your final message, with one status line, then the evidence:

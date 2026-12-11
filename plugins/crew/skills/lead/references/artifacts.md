@@ -15,6 +15,7 @@ Every run keeps its files in `~/claude-crew/<repo>/<slug>/`, outside the repo. `
 | `fix-<n>-dev.md` | developer | Behavioral fixes in fix round n |
 | `fix-<n>-junior.md` | junior | Mechanical fixes in fix round n |
 | `log.md` | lead | One line per step: time, role, model, status |
+| `scratch/` | any worker | Temporary files; deleted at close |
 
 A later round never overwrites an earlier file. Number it instead, for example `review-2.md`.
 

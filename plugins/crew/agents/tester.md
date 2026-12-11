@@ -45,6 +45,10 @@ The brief names the run's branch. Confirm it with `git branch --show-current` be
 - A new test without a recorded failure does not count as coverage. If you cannot make it fail, say why in the report.
 - Note flaky or skipped tests and why.
 
+## Scratch files
+
+Put every temporary file you create (fixtures, probe programs, sample data) under the `Scratch:` folder the brief names, never in `/tmp` or the repo. The lead deletes that folder when the run closes.
+
 ## Report
 
 End your report file, and your final message, with one status line, then the evidence:

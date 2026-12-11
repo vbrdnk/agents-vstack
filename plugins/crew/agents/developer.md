@@ -40,6 +40,10 @@ The brief names the run's branch. Before your first edit and before every commit
 - No changes outside the plan. Note unrelated problems in the report instead.
 - Fix root causes. Do not silence a type error, a lint rule, or a failing test to make a check pass.
 
+## Scratch files
+
+Put every temporary file you create (fixtures, probe programs, sample data) under the `Scratch:` folder the brief names, never in `/tmp` or the repo. The lead deletes that folder when the run closes.
+
 ## Report
 
 End your report file, and your final message, with one status line, then the evidence:

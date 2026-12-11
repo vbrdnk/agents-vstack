@@ -12,6 +12,7 @@ Read first: <paths, in reading order>
 Task: <what this agent does in this step>
 Write: <absolute path of the report file>
 Done when: <the check that proves it>
+Scratch: <run folder>/scratch/           (temporary files: fixtures, probes, sample data; never /tmp)
 ```
 
 Use absolute paths. In `brief.md`, only **Decisions from intake** is the user's intent; **Lead assumptions** are proposals. Tell debaters and reviewers to score fidelity only against the decisions, and that they may argue against an assumption.

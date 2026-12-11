@@ -85,7 +85,7 @@ For each fork under **Contested forks** in `plan.md`:
 - **One claim to test** ("this cache is safe under concurrent writes"): run **thinking:doubt**, with `crew:debater` as the fresh-context reviewer in its step 3.
 - **Two real options** ("event bus or direct calls"): write a rubric of 3 to 6 criteria first, then spawn `crew:debater` in A vs B mode.
 
-If a verdict changes the plan, send it to a fresh architect to revise `plan.md`. A close verdict goes to the user as a decision, with both sides in two lines each.
+If a verdict changes the plan, send it to a fresh architect to revise `plan.md`. A close verdict goes to the user as a decision, with both sides in two lines each. A verdict is close when the debater says so, or when changing the scores on one criterion would flip the winner. Before you judge, rescore any criterion that rests on a **Lead assumption** rather than a **Decision from intake**.
 
 ### 6. Approval gate
 

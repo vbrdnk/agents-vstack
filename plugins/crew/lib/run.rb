@@ -1,7 +1,11 @@
 require_relative 'platform'
+require_relative 'artifacts'
+require_relative 'operations'
 
 module Crew
   class Run
+    include Artifacts
+    include Operations
     attr_reader :state
 
     def initialize(root, platform = Platform.new)
@@ -14,25 +18,34 @@ module Crew
       File.join(@root, *parts)
     end
 
-    def save
-      Crew.write(@file, @state)
-    end
-
     def execute(action, *args)
-      File.open(path('lock'), 'a') do |lock|
+      return wait_for_attempt(*args) if action == 'wait'
+      File.open(path('lock'), action == 'status' ? 'r' : 'a') do |lock|
         raise 'Another lead owns this run' unless lock.flock(File::LOCK_EX | File::LOCK_NB)
         @state = File.exist?(@file) ? Crew.read(@file) : {}
         raise 'Run not initialized' if state.empty? && action != 'start'
+        return status if action == 'status'
+        if action == 'resume' && state['closed']
+          return status.merge('configuration_changed' => Crew.settings != state['workers'])
+        end
+        @action = action
+        before = Crew.digest(state) if action == 'reconcile'
+        sync_journal
         if action == 'resume'
           check_guidance
           check_tree if state['created'] && !state.dig('pending', 'started')
           check_documents
-          preflight(queue.select { |step| STEPS.key?(step) }.map { |step| role(step) }) unless state['closed']
+          preflight(queue.select { |step| STEPS.key?(step) }.map { |step| role(step) })
           reconcile if active
           save
           return status.merge('configuration_changed' => Crew.settings != state['workers'])
         end
-        return status if action == 'status'
+        if action == 'cleanup'
+          @cleanup_id = args.first
+          cleanup(*args)
+          save
+          return status
+        end
         raise 'Run closed' if state['closed']
         raise 'Resolve active attempt first' if active && !%w[collect reconcile abandon].include?(action)
         case action
@@ -41,13 +54,13 @@ module Crew
         when 'revise' then revise(*args)
         when 'dispatch' then dispatch(*args)
         when 'collect' then collect(*args)
-        when 'reconcile' then reconcile
+        when 'reconcile' then reconcile(*args)
         when 'abandon' then abandon(*args)
         when 'integrate' then integrate(*args)
         when 'verify', 'close' then verify(action, *args)
         else raise "Unknown command #{action}"
         end
-        save
+        save unless action == 'reconcile' && before == Crew.digest(state)
         status
       end
     end
@@ -194,7 +207,7 @@ module Crew
 
     def check_documents
       state['documents'].each do |step, report|
-        file = path(report.fetch('id'), "#{step}.md")
+        file = document_path(report, step)
         raise 'Document changed, revise and reapprove' unless File.read(file) == report['document']
       end
     end
@@ -211,7 +224,7 @@ module Crew
         raise 'Unwritable parent' unless File.writable?(File.dirname(tree))
         Crew.git(state['repo'], 'worktree', 'add', '-b', state['branch'], tree, state['base'])
         state['created'] = true
-        save
+        save('worktree-created')
       end
       check_tree
     end
@@ -246,19 +259,18 @@ module Crew
       @platform.targets(session, anchor)
       guard unless queue.include?('approve')
       id = SecureRandom.hex(8)
-      folder = path(id)
-      Dir.mkdir(folder)
-      attempt = { 'id' => id, 'step' => step, 'role' => name, 'worker' => state['workers'][name],
+      folder = Artifacts.reserve(@root, name)
+      attempt = { 'folder' => File.basename(folder), 'id' => id, 'step' => step, 'role' => name, 'worker' => state['workers'][name],
                   'candidate' => state['candidate'], 'round' => state['round'], 'question' => question,
                   'session' => session, 'anchor' => anchor, 'label' => "crew-#{step}-#{id}",
-                  'dir' => path(id, 'work'), 'out' => path(id, 'out'), 'tmp' => path(id, 'tmp'),
-                  'brief' => path(id, 'brief.md'), 'writer' => %w[build test mechanical behavioral].include?(step) }
+                  'dir' => File.join(folder, 'work'), 'out' => File.join(folder, 'out'), 'tmp' => File.join(folder, 'tmp'),
+                  'brief' => File.join(folder, 'brief.md'), 'writer' => %w[build test mechanical behavioral].include?(step) }
       copy(attempt['dir'])
       if attempt['writer'] && attempt['worker']['provider'] == 'codex'
         attempt['out'] = File.join(attempt['dir'], ".crew-#{id}")
       end
       %w[out tmp].each { |d| Dir.mkdir(attempt[d]) }
-      diff = path(id, 'changes.diff')
+      diff = File.join(folder, 'changes.diff')
       Crew.git(state['repo'], 'diff', "--output=#{diff}", state['base'], state['candidate'])
       inputs = state.slice('intake', 'base', 'mode', 'documents', 'findings')
       inputs['findings'] = [] if step == 'edge'
@@ -268,24 +280,30 @@ module Crew
       Crew.write(attempt['brief'], brief)
       state.delete('blocked')
       state['active'] = attempt
-      save
+      save('launch-intent')
       attempt['block'] = @platform.launch(attempt, attempt['worker'], protected_paths)
-      save
+      save('launched')
       reconcile
     end
 
-    def reconcile
+    def reconcile(id = nil)
+      raise 'Attempt changed' if id && id != active&.fetch('id')
       raise 'No active attempt' unless active
       matches = @platform.blocks(active['session'], active['label'])
       active['observed'] = matches
       active['report_present'] = File.file?(File.join(active['out'], 'report.json'))
-      save
-      raise 'Ownership uncertain, inspect pane and artifacts' unless matches.size == 1
+      unless matches.size == 1
+        save('ownership-uncertain')
+        raise 'Ownership uncertain, inspect pane and artifacts'
+      end
       block = matches.first.fetch('block_id')
       raise 'Block changed' if active['block'] && active['block'] != block
       active['block'] = block
       records = @platform.observe(active['session'], block)
-      (active['observations'] ||= []) << { 'time' => Time.now.utc.to_s, 'records' => records }
+      observations = active['observations'] ||= []
+      if observations.last&.fetch('records') != records
+        observations << { 'time' => Time.now.utc.iso8601, 'records' => records }
+      end
     end
 
     def abandon(id, reason)
@@ -299,6 +317,10 @@ module Crew
     end
 
     def finish(result)
+      if result['report']
+        active['archive'] = File.join(attempt_dir(active), 'report.json')
+        Crew.write(active['archive'], result['report'])
+      end
       state['attempts'] << state.delete('active').merge(result)
     end
 

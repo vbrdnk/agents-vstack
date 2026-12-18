@@ -19,12 +19,16 @@ class PlatformTest < Minitest::Test
       source = "#{dir}/source"
       work = "#{dir}/work"
       out = "#{dir}/out"
-      [source, work, out].each { |d| Dir.mkdir(d) }
+      tmp = "#{dir}/tmp"
+      [source, work, out, tmp].each { |d| Dir.mkdir(d) }
       Crew.git(source, 'init', '-q')
       Crew.git(work, 'init', '-q')
       File.write("#{source}/keep", 'user')
       [true, false].each do |writer|
-        policy = Crew::Platform.new.sandbox(writer ? [work, out] : [out], [source])
+        policy = Crew::Platform.new.sandbox(writer ? [work, out, tmp] : [out, tmp], [source])
+        Crew.command(*policy, '/usr/bin/env', "CLAUDE_CODE_TMPDIR=#{tmp}", '/bin/sh', '-c',
+                     'mkdir -p "$CLAUDE_CODE_TMPDIR/claude-$(id -u)/work"')
+        assert Dir.exist?("#{tmp}/claude-#{Process.uid}/work")
         assert_equal '', Crew.command(*policy, '/usr/bin/touch', "#{out}/report")
         _, _, status = Open3.capture3(*policy, '/usr/bin/touch', "#{work}/edit")
         assert_equal writer, status.success?

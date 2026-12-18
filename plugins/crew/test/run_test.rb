@@ -88,7 +88,7 @@ class RunTest < Minitest::Test
     report(a, extra)
     result = call('collect', a['id'])
     return result unless result['pending']
-    call('integrate', result['pending']['digest'])
+    call('integrate', result['pending']['digest'], 'fix: change code')
   end
 
   def approve
@@ -286,7 +286,7 @@ class RunTest < Minitest::Test
     start('normal')
     result = step
     approve
-    File.write(File.join(@root, result['attempts'].first['id'], 'plan.md'), 'changed')
+    File.write(File.join(@root, result['attempts'].first['folder'], 'plan.md'), 'changed')
     assert_includes assert_raises(RuntimeError) { dispatch }.message, 'reapprove'
     refute File.exist?(result['tree'])
   end
@@ -333,5 +333,120 @@ class RunTest < Minitest::Test
     assert_includes assert_raises(RuntimeError) { call('collect', a['id']) }.message, 'Stale candidate'
     report(a)
     assert_equal 'close', call('collect', a['id'])['next']
+  end
+  def test_readable_directories_and_history
+    start('normal')
+    @data['slug'] = '../../Fix Issue!'
+    Crew.write(@intake, @data)
+    first = Crew::Artifacts.create(@repo, @intake, @tmp)
+    assert_equal "#{@tmp}/crew/source/fix-issue", first
+    assert_equal "#{first}-2", Crew::Artifacts.create(@repo, @intake, @tmp)
+    a = dispatch
+    assert_equal 'architect', a['folder']
+    report(a, 'outcome' => 'BLOCKED', 'unblock' => 'retry')
+    call('collect', a['id'])
+    b = dispatch
+    assert_equal 'architect-2', b['folder']
+    report(b)
+    call('collect', b['id'])
+    history = "#{@root}/events.jsonl"
+    events = File.readlines(history)
+    assert_equal (1..events.size).to_a, events.map { |line| JSON.parse(line)['seq'] }
+    assert_equal %w[BLOCKED PASS], events.map { |line| JSON.parse(line)['outcome'] }.compact
+    assert_includes File.read("#{@root}/README.md"), 'architect-2/report.json'
+    File.write(history, events[0...-1].join)
+    call('resume')
+    assert_equal 1, File.readlines(history).count(events.last)
+    # An older attempt used its opaque id as the folder name.
+    snapshot = call('status')
+    legacy = snapshot['attempts'].last
+    File.rename("#{@root}/#{legacy.delete('folder')}", "#{@root}/#{legacy['id']}")
+    Crew.write("#{@root}/state.json", snapshot)
+    assert_equal 'approve', call('resume')['next']
+  end
+
+  def test_versioned_alias_is_preserved
+    start('normal')
+    a = dispatch
+    report(a)
+    effort = a['worker']['effort']
+    assert_raises(RuntimeError) { call('collect', a['id'], 'Sonnet 5', effort) }
+    result = call('collect', a['id'], 'Opus 5.5', effort)
+    assert_equal 'Opus 5.5', result['attempts'].last['runtime']['model']
+  end
+
+  def test_observed_settings_are_distinct
+    start('normal')
+    a = dispatch
+    report(a, 'actual_model' => 'self-report')
+    assert_raises(RuntimeError) { call('collect', a['id'], 'opus', 'low') }
+    result = call('collect', a['id'], 'opus', 'low', 'approved for this run')
+    entry = result['attempts'].last
+    assert_equal 'low', entry['runtime']['effort']
+    assert_equal a['worker'], entry['worker']
+    assert_equal 'self-report', entry['report']['actual_model']
+    assert_equal 'approved for this run', entry['runtime']['approval']
+  end
+
+  def test_reviewed_subject_and_interrupted_commit
+    start('quick')
+    a = dispatch
+    report(a)
+    result = call('collect', a['id'])
+    assert_nil result['attempts'].first['runtime']['effort']
+    digest = result['pending']['digest']
+    tree = result['tree']
+    ['Crew build', 'fix: Bad', 'feat: too long ' + 'x' * 50, "fix: edit\nfooter"].each do |bad|
+      assert_raises(RuntimeError) { call('integrate', digest, bad) }
+    end
+    subject = 'fix(core): correct heading'
+    hook = File.join(@repo, '.git', 'hooks', 'pre-commit')
+    File.write(hook, "#!/bin/sh\nexit 1\n")
+    File.chmod(0700, hook)
+    Crew.git(tree, 'config', 'core.hooksPath', File.dirname(hook))
+    assert_raises(RuntimeError) { call('integrate', digest, subject) }
+    File.unlink(hook)
+    assert_raises(RuntimeError) { call('integrate', digest, 'chore: change subject') }
+    call('integrate', digest)
+    assert_equal subject, Crew.git(tree, 'log', '-1', '--format=%s')
+    assert_equal result['base'], Crew.git(tree, 'rev-parse', 'HEAD^')
+  end
+
+  def test_wait_checks_without_advancing
+    start('quick')
+    a = dispatch
+    assert_equal 'timeout', call('wait', a['id'], '0')['reason']
+    @platform.stub(:observe, [{ 'state' => 'blocked' }]) do
+      assert_equal 'blocked', call('wait', a['id'], '0')['reason']
+    end
+    @platform.stub(:observe, [{ 'state' => 'done' }]) do
+      assert_equal 'done', call('wait', a['id'], '0')['reason']
+      assert_raises(RuntimeError) { call('collect', a['id']) }
+    end
+    report(a)
+    assert_equal 'report', call('wait', a['id'], '0')['reason']
+    assert_equal a['id'], call('status')['active']['id']
+    assert_raises(RuntimeError) { call('wait', 'stale', '0') }
+  end
+
+  def test_cleanup_preserves_artifacts_and_refuses_user_changes
+    start('quick')
+    result = step
+    a = result['attempts'].first
+    assert_raises(RuntimeError) { call('cleanup', a['id']) }
+    call('verify', 'checked')
+    call('close', 'checked')
+    @platform.renamed = true
+    assert_raises(RuntimeError) { call('cleanup', a['id']) }
+    @platform.renamed = false
+    new_file = File.join(a['dir'], 'extra')
+    File.write(new_file, 'keep')
+    assert_raises(RuntimeError) { call('cleanup', a['id']) }
+    assert_equal 'keep', File.read(new_file)
+    File.unlink(new_file)
+    call('cleanup', a['id'])
+    refute File.exist?(a['dir'])
+    assert_equal a['report'], Crew.read(a['archive'])
+    assert_equal result['candidate'], Crew.git(result['tree'], 'rev-parse', 'HEAD')
   end
 end

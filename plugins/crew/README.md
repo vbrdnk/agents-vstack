@@ -14,7 +14,7 @@ Psych, macOS sandbox-exec, Rex and at least one signed-in provider. Minitest
 and PTY are needed for the tests below. Do not assume macOS ships Ruby or
 that another machine has a working sandbox-exec. This version has no
 unsandboxed fallback. The lead needs permission to run helpers, contact
-the Rex socket, create sibling worktrees, write ~/.local/state/crew and
+the Rex socket, create sibling worktrees, write `~/crew` and
 launch sandbox-exec. A nested sandbox may refuse these operations.
 
 From the installed Crew plugin directory run the following. Get the full
@@ -35,7 +35,7 @@ and roles. Conditional roles are checked on dispatch. Confirm model access
 and effective effort in each CLI. A successful login does not prove model
 entitlement. If a setting is unavailable stop and consult the user.
 
-Install `principles` for type-system and test-behavior, `thinking` for
+Install `git` for commit message guidance, `principles` for type-system and test-behavior, `thinking` for
 doubt, `writing` for technical-writing and `practices` for TypeScript.
 The helper embeds the role's required skill texts in the brief. It looks
 beside the plugin and in agents-vstack caches under ~/.codex and ~/.claude.
@@ -64,8 +64,20 @@ with user approval. Workers record actual_model when the CLI exposes it.
 ## Operation and recovery
 
 Follow the [lead procedure](skills/lead/SKILL.md) and [command reference](skills/lead/references/artifacts.md).
-The external state, readable briefs, plan files, reports and diffs survive
-the conversation. Keep the path private. Records may include project data
+New runs live under `~/crew/<repo>/<slug>/`. Supply an optional short
+`slug` in the intake or let Crew derive one from the goal. Repeated names
+get a numeric suffix. Start with the run's `README.md` for links to each
+role's brief and report. Inspect `events.jsonl` for the sequence of actions
+and `state.json` for recovery. Older runs remain at `~/.local/state/crew/`.
+Use their original paths with `status` or `resume`.
+
+The run records requested settings in `worker`, lead observations in
+`runtime`, and the worker's own claims in `report`. A difference from
+an explicit model or effort requires the user's approval. Record unknown
+values as `?` on the command line. For organization-specific limits, set
+only the affected roles in `~/.config/crew/crew.local.yaml`.
+
+Keep the path private. Records may include project data
 and command output. Each dispatch persists intent before contacting Rex.
 Resume checks ownership, guidance and the recorded Git revision. If a
 launch returned no block ID, inspect the session for the unique attempt
@@ -76,7 +88,10 @@ still owns the attempt. Restore its label before reconciliation.
 Use `rex block call -s "$SESSION" -b "$BLOCK" program_status` for a snapshot
 or `rex events -s "$SESSION" --json` to watch live events. Reconcile polls
 the status and records observations. Neither harness resumes the lead
-automatically. Poll again after idle, missing signals or intervention.
+automatically. Use `ruby crew.rb wait RUN ID 30` to check for a report
+or a blocked, done, or error signal. The helper polls every two seconds,
+releases the lock between checks, and records changes. Inspect the target
+after timeout. Trust decisions remain with the user.
 Completion requires a matching attempt report even if the TUI stays open.
 
 ## Isolation and limits
@@ -84,13 +99,17 @@ Completion requires a matching attempt report even if the TUI stays open.
 - The lead creates a dedicated sibling worktree from the recorded commit.
   It never writes shared Git guard settings. Workers use disposable local
   shared-object clones without remotes. Keep the source object store available.
-  Each checkout still needs space for the working files. Attempts are retained.
+  Each checkout still needs space for the working files. After closure and
+  worker exit, use `ruby crew.rb cleanup RUN ID` to reclaim a verified copy.
+  Keep the Rex session available for ownership checks. Cleanup leaves
+  unexpected files for manual inspection and never closes panes.
 - Only the lead stages explicitly listed files in the disposable clone,
   freezes a patch, checks its digest and expected tree, and commits to the run
   branch. Inspect every patch before integration. Test changes are limited to
   approved test_paths. No automated push, merge, PR or branch deletion.
 - Claude runs under macOS sandbox-exec. Writes are limited to the provider
   home, attempt output and temp paths and, for writers, the disposable copy.
+  Claude internal scratch files use the attempt's `CLAUDE_CODE_TMPDIR`.
   Git metadata, source and candidate writes and common Git, publishing and
   Rex executables are denied. Network reads and provider state remain available.
 - Native Codex workspace-write runs with approval escalation disabled and

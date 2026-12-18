@@ -35,7 +35,11 @@ helper there with absolute paths. Do not interpolate user text into a shell.
 4. Start the record before planning. Check prerequisites and the resolved team.
    Surface unsupported settings, missing skills or isolation gaps. Ask before
    any substitution. Confirm actual model and effort at launch when available.
-   Stop on mismatch. Do not infer them from requested settings.
+   Read the provider banner in the verified pane. Ask before accepting a
+   different setting. Record the displayed model and effort at collection.
+   Use ? for unavailable values. Keep worker self-reports separate.
+   Surface trust prompts with the exact folder and purpose. Never automate
+   trust or weaken permissions to continue.
 
 ## Drive the recorded queue
 
@@ -54,11 +58,18 @@ helper there with absolute paths. Do not interpolate user text into a shell.
 - Present the exact plan, assumptions, risks, acceptance mapping and test coverage.
   Obtain explicit user approval before recording the revision. Revise and repeat
   approval on material changes. Never approve on the user's behalf.
+- Use the bounded wait command after dispatch. Inspect the matching report
+  even if the pane stays open. Reconcile timeouts and ask for any required
+  input. A completion signal alone never authorizes integration.
+- For each reviewed patch, follow the message rules in git:commit. Use
+  only its message guidance. Pass the resulting subject to integrate.
+  Crew owns staging and committing. Keep the same subject during recovery.
 - Inspect every report and patch against the brief and scoped rules. Review the
   actual base diff, including tests. Check for behavioral fixes before mechanical
   fixes and ensure every fix receives renewed verification and fresh review.
   Surface disputed authority, unresolved findings after two rounds and failed
   final checks. Never close a blocked run.
 - Report branch, commits, criteria, checks, review evidence, deviations, nits and
-  limitations. Preserve all records. Never push, merge, open a PR or delete a
+  limitations. Link the run README. Offer cleanup of closed worker copies
+  only after checking the panes. Preserve all records. Never push, merge, open a PR or delete a
   branch without explicit authorization.

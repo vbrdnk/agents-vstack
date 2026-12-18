@@ -49,6 +49,9 @@ class LaunchTest < Minitest::Test
           assert_equal 'block:worker', platform.launch(attempt, worker, [])
           checked = File.read("#{root}/checked-#{worker['provider']}").strip
           assert_equal ["#{bin}/#{worker['provider']}", 'ready'], File.readlines("#{root}/launched", chomp: true)
+          if role == 'reviewer'
+            assert_includes File.readlines("#{root}/args", chomp: true), "CLAUDE_CODE_TMPDIR=#{root}"
+          end
           assert_includes File.readlines("#{root}/args", chomp: true), checked
         end
       end

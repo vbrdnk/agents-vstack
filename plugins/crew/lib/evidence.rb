@@ -2,9 +2,10 @@ require_relative 'run'
 
 module Crew
   class Run
-    def collect(id)
+    def collect(id, model = nil, effort = nil, approval = nil)
       raise 'Wrong attempt' unless active && active['id'] == id
       raise 'Reconcile launch first' unless active['block']
+      record_runtime(model == '?' ? nil : model, effort == '?' ? nil : effort, approval)
       step = active['step']
       report = Crew.read(File.join(active['out'], 'report.json'))
       %w[id candidate step].each { |key| raise "Stale #{key}" unless report.fetch(key) == active[key] }
@@ -75,7 +76,7 @@ module Crew
           scenarios.each_value { |cmd| validate_command(cmd) }
         end
         state['documents'][step] = report
-        Crew.write(path(active['id'], "#{step}.md"), text(report, 'document'))
+        Crew.write(document_path(report, step), text(report, 'document'))
         queue.shift
       when 'review', 'edge'
         coverage(report)
@@ -109,30 +110,40 @@ module Crew
       Crew.git(dir, '--literal-pathspecs', 'add', '-A', '--', *files)
       changed = Crew.git(dir, 'diff', '--cached', '--name-only', '-z', '--no-renames').split("\0")
       raise 'Check exact changed files' unless changed.sort == files.sort
-      patch = path(active['id'], 'candidate.patch')
+      patch = File.join(attempt_dir(active), 'candidate.patch')
       Crew.git(dir, 'diff', '--cached', '--binary', '--no-renames', "--output=#{patch}")
       state['pending'] = { 'patch' => patch, 'digest' => Digest::SHA256.file(patch).hexdigest,
                            'tree' => Crew.git(dir, 'write-tree'), 'step' => step, 'id' => active['id'] }
       queue.unshift('integrate')
     end
 
-    def integrate(digest)
+    SUBJECT = /\A(?:feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(?:\([a-z0-9]+(?:-[a-z0-9]+)*\))?!?: [a-z][^[:cntrl:]]*\z/
+
+    def integrate(digest, subject = nil)
       check_guidance
       check_documents
       pending = state.fetch('pending')
       tree = state['tree']
       patch = pending['patch']
       raise 'Review current patch' unless digest == pending['digest'] && Digest::SHA256.file(patch).hexdigest == digest
+      subject ||= pending['subject']
+      unless subject && SUBJECT.match?(subject) && subject.length <= 50 &&
+             subject == subject.strip && !subject.end_with?('.') && !subject.include?("\u2014")
+        raise 'Use a Conventional Commit subject of at most 50 characters'
+      end
+      raise 'Commit subject changed during recovery' if pending['subject'] && pending['subject'] != subject
+      pending['subject'] = subject
       guard unless pending['started']
       pending['started'] = true
-      save
+      save('integration-started')
       raise 'Wrong branch' unless Crew.git(tree, 'branch', '--show-current') == state['branch']
       if Crew.git(tree, 'rev-parse', 'HEAD') == state['candidate']
         if Crew.git(tree, 'status', '--porcelain').empty?
           Crew.git(tree, 'apply', '--index', patch)
         end
         raise 'Unexpected staged content' unless Crew.git(tree, 'write-tree') == pending['tree']
-        Crew.git(tree, 'commit', '-m', "Crew #{pending['step']} #{pending['id']}")
+        Crew.git(tree, 'diff', '--cached', '--check')
+        Crew.git(tree, 'commit', '-m', subject)
       end
       raise 'Unexpected commit' unless Crew.git(tree, 'rev-parse', 'HEAD^') == state['candidate'] &&
                                        Crew.git(tree, 'rev-parse', 'HEAD^{tree}') == pending['tree']
@@ -187,10 +198,10 @@ module Crew
                                      'location' => cmd.join(' '), 'detail' => out.empty? ? 'Check failed' : out }
               correct
             end
-            save
+            save('check-failed')
             raise "Failed #{criterion}: #{out}"
           end
-          save
+          save('check-passed')
         end
       end
       guard

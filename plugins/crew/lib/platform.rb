@@ -109,7 +109,7 @@ module Crew
       else
         cwd = dir
         cmd = sandbox(writable, protected_paths + [File.join(dir, '.git')]) +
-              env + ["TMPDIR=#{attempt['tmp']}/"] + command
+              env + ["TMPDIR=#{attempt['tmp']}/", "CLAUDE_CODE_TMPDIR=#{attempt['tmp']}"] + command
       end
       targets(session, anchor)
       result = Crew.command('rex', 'run', '-s', session, '--label', label,

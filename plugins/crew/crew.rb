@@ -13,9 +13,7 @@ begin
              { 'rex' => platform.targets(session, anchor), 'workers' => settings }
            when 'start'
              repo, intake = ARGV
-             root = File.expand_path('~/.local/state/crew')
-             FileUtils.mkdir_p(root)
-             run = Dir.mktmpdir('run-', root)
+             run = Crew::Artifacts.create(repo, intake)
              Crew::Run.new(run).execute(action, repo, intake)
            else Crew::Run.new(ARGV.shift).execute(action, *ARGV)
            end

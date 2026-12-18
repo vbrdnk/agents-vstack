@@ -52,7 +52,7 @@
     },
     {
       "name": "crew",
-      "description": "Delegate a feature or behavior fix to a team of subagents: lead, architect, researcher, developer, junior, tester, reviewer, and debater",
+      "description": "Lead a resumable team of local Claude Code and Codex workers in Rex",
       "source": "./plugins/crew",
       "category": "productivity"
     }

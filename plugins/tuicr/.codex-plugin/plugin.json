@@ -1,0 +1,16 @@
+{
+  "name": "tuicr",
+  "version": "2.0.1",
+  "description": "Use tuicr review sessions from a coding agent and launch an interactive review pane in a preferred terminal multiplexer",
+  "author": {
+    "name": "Vladyslav Burdeniuk"
+  },
+  "license": "MIT",
+  "keywords": ["code-review", "tui", "tuicr", "herdr", "tmux", "zellij", "cmux", "rex"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "tuicr Review",
+    "shortDescription": "Read and add tuicr review comments, launch a review pane",
+    "developerName": "Vladyslav Burdeniuk"
+  }
+}

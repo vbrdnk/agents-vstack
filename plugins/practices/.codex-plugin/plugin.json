@@ -1,0 +1,16 @@
+{
+  "name": "practices",
+  "version": "1.0.1",
+  "description": "Language-specific practices that ground the principles in concrete syntax",
+  "author": {
+    "name": "Vladyslav Burdeniuk"
+  },
+  "license": "MIT",
+  "keywords": ["practices", "typescript", "types", "code-quality"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Practices",
+    "shortDescription": "Language-specific practices that ground the principles",
+    "developerName": "Vladyslav Burdeniuk"
+  }
+}

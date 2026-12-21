@@ -16,7 +16,7 @@
     },
     {
       "name": "tuicr",
-      "description": "Use tuicr review sessions from a coding agent and launch an interactive review pane",
+      "description": "Use tuicr review sessions from a coding agent and launch an interactive review pane in a preferred terminal multiplexer",
       "source": "./plugins/tuicr",
       "category": "code-quality"
     },
@@ -28,7 +28,7 @@
     },
     {
       "name": "thinking",
-      "description": "Explain how and why code works, teach how a command or concept works, sketch designs before coding, and stress-test decisions with a fresh-context reviewer",
+      "description": "Understand code and stress-test decisions: explain how and why code works, teach how a command or concept works, sketch designs before coding, and doubt a decision with a fresh-context reviewer",
       "source": "./plugins/thinking",
       "category": "code-quality"
     },
@@ -46,7 +46,7 @@
     },
     {
       "name": "session",
-      "description": "Catch up on what changed since your last message, hand the session off to a fresh agent, and turn session learnings into skill edits",
+      "description": "Session-level skills: catch up on what changed since your last message, hand the session off to a fresh agent, and turn session learnings into skill edits",
       "source": "./plugins/session",
       "category": "productivity"
     },

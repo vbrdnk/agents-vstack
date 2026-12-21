@@ -1,0 +1,16 @@
+{
+  "name": "writing",
+  "version": "1.1.0",
+  "description": "Writing skills",
+  "author": {
+    "name": "Vladyslav Burdeniuk"
+  },
+  "license": "MIT",
+  "keywords": ["writing", "editing", "style", "unslop"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Writing",
+    "shortDescription": "Technical writing standard and AI-tell cleanup",
+    "developerName": "Vladyslav Burdeniuk"
+  }
+}

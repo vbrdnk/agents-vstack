@@ -1,0 +1,16 @@
+{
+  "name": "thinking",
+  "version": "1.1.0",
+  "description": "Understand code and stress-test decisions: explain how and why code works, teach how a command or concept works, sketch designs before coding, and doubt a decision with a fresh-context reviewer",
+  "author": {
+    "name": "Vladyslav Burdeniuk"
+  },
+  "license": "MIT",
+  "keywords": ["architecture", "design", "code-understanding", "teaching", "review", "verification"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Thinking",
+    "shortDescription": "Explain code, sketch designs, and stress-test decisions",
+    "developerName": "Vladyslav Burdeniuk"
+  }
+}

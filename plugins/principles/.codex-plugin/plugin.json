@@ -1,0 +1,16 @@
+{
+  "name": "principles",
+  "version": "1.1.0",
+  "description": "Language-agnostic engineering principles",
+  "author": {
+    "name": "Vladyslav Burdeniuk"
+  },
+  "license": "MIT",
+  "keywords": ["principles", "types", "type-safety", "code-quality"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Principles",
+    "shortDescription": "Language-agnostic engineering principles",
+    "developerName": "Vladyslav Burdeniuk"
+  }
+}

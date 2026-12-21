@@ -1,0 +1,16 @@
+{
+  "name": "session",
+  "version": "1.0.0",
+  "description": "Session-level skills: catch up on what changed since your last message, hand the session off to a fresh agent, and turn session learnings into skill edits",
+  "author": {
+    "name": "Vladyslav Burdeniuk"
+  },
+  "license": "MIT",
+  "keywords": ["session", "catchup", "summary", "reflect", "handoff", "skills"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Session",
+    "shortDescription": "Catch up, hand off, and turn learnings into skill edits",
+    "developerName": "Vladyslav Burdeniuk"
+  }
+}

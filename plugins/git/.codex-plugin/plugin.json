@@ -1,0 +1,16 @@
+{
+  "name": "git",
+  "version": "1.0.1",
+  "description": "Git workflow skills: create Conventional Commits and write change summaries for code review",
+  "author": {
+    "name": "Vladyslav Burdeniuk"
+  },
+  "license": "MIT",
+  "keywords": ["git", "commit", "conventional-commits", "review", "handoff", "productivity"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Git",
+    "shortDescription": "Conventional Commits and code review handoff summaries",
+    "developerName": "Vladyslav Burdeniuk"
+  }
+}

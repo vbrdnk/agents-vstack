@@ -7,5 +7,6 @@
   "author": {
     "name": "Vladyslav Burdeniuk"
   },
+  "license": "MIT",
   "keywords": ["git", "commit", "conventional-commits", "review", "handoff", "productivity"]
 }

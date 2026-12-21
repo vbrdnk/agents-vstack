@@ -121,7 +121,9 @@ Start a new Codex session to load the skills. Skills are named `plugin:skill`, t
 codex plugin marketplace upgrade agents-vstack
 ```
 
-Codex caches each plugin by the `version` in its `plugin.json`, so bump the version before publishing an update.
+Codex reads each plugin's manifest from `.codex-plugin/plugin.json` and caches the plugin by its `version`. Before you publish an update, bump `version` in both `.claude-plugin/plugin.json` and `.codex-plugin/plugin.json`. If you bump only the Claude manifest, Codex keeps the old cached copy.
+
+The two manifests carry the same metadata: `name`, `version`, `description`, `author`, `license`, and `keywords`. The Claude `displayName` is the Codex `interface.displayName`, and `author.name` is the Codex `interface.developerName`. Each plugin's `description` in `.claude-plugin/marketplace.json` matches its manifest. When you change any of these, change every copy.
 
 ## OpenCode
 
@@ -149,14 +151,40 @@ From the repository root:
 claude plugin validate . --strict
 ```
 
-Codex has no validate command. Install the local marketplace into a throwaway Codex home and list what it sees:
+Codex has no validate command. Install every plugin from the local marketplace into a throwaway Codex home. `codex plugin add` reads each manifest, so it fails on a broken one, which `codex plugin list` alone does not catch. Codex warns when `CODEX_HOME` is under `/tmp`, so the snippet creates it in `~/.cache`:
 
 ```bash
 (
-  export CODEX_HOME="$(mktemp -d)"
+  mkdir -p ~/.cache
+  export CODEX_HOME="$(mktemp -d -p ~/.cache)"
   codex plugin marketplace add ./
+  for p in git tuicr principles thinking practices writing session; do
+    codex plugin add "$p@agents-vstack" || exit 1
+  done
   codex plugin list
+  rm -rf "$CODEX_HOME"
 )
+```
+
+Check that the Claude and Codex manifests and the Claude marketplace carry the same metadata. The check prints nothing when everything matches:
+
+```bash
+for m in plugins/*/.codex-plugin/plugin.json; do
+  d="${m%/.codex-plugin/plugin.json}"
+  p="${d#plugins/}"
+  jq -n --arg p "$p" \
+    --slurpfile cl "$d/.claude-plugin/plugin.json" \
+    --slurpfile cx "$m" \
+    --slurpfile mk .claude-plugin/marketplace.json '
+    $cl[0] as $cl | $cx[0] as $cx
+    | ($mk[0].plugins[] | select(.name == $p) | .description) as $mkdesc
+    | [ (["name", "version", "description", "author", "license", "keywords"][]
+          | select($cl[.] != $cx[.])),
+        (select($cl.displayName != $cx.interface.displayName) | "displayName"),
+        (select($cl.author.name != $cx.interface.developerName) | "developerName"),
+        (select($cl.description != $mkdesc) | "marketplace description") ]
+    | .[] | "metadata drift: \($p) \(.)"' -r
+done
 ```
 
 You can also load one plugin directly during development:

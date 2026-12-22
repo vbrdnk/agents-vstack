@@ -1,0 +1,8 @@
+workers:
+  architect:  { provider: claude, model: opus, effort: high }
+  researcher: { provider: claude, model: sonnet, effort: medium }
+  developer:  { provider: codex, model: default, effort: high }
+  junior:     { provider: claude, model: sonnet, effort: low }
+  tester:     { provider: claude, model: sonnet, effort: medium }
+  reviewer:   { provider: claude, model: opus, effort: high }
+  debater:    { provider: codex, model: default, effort: high }

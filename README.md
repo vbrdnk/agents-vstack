@@ -28,17 +28,13 @@ A personal marketplace of reusable AI agent skills.
 | `session` | `/session:catchup` | Summarize what changed since your last message and list the calls waiting on you |
 | | `/session:reflect` | Turn durable learnings from the session into proposed skill edits |
 | | `/session:handoff` | Write a handoff document so a fresh agent can continue this session's work |
-| `crew` | `/crew:lead` | Delegate a feature or behavior fix to a team of subagents with a plan approval gate and commits only on a run branch (Claude Code only) |
+| `crew` | `/crew:lead` | Lead local Claude Code and Codex workers in Rex with resumable, reviewed Git changes |
 
 `practices` skills build on `principles`, so install both.
 
-`crew` reuses skills from `thinking`, `principles`, `practices`, `git`, `session`, and `writing`, so install those too. It needs `jq` for its branch guard. Each run keeps its plan and reports in `~/claude-crew/<repo>/<slug>/`. To let the crew write there without a permission prompt each time, add the folder to `~/.claude/settings.json`:
-
-```json
-{ "permissions": { "additionalDirectories": ["~/claude-crew"] } }
-```
-
- It runs in Claude Code only: Codex does not load subagents from plugins, and OpenCode lists `lead` as a skill but cannot spawn the `crew:*` agents.
+See [Crew setup and verification](plugins/crew/README.md) before using
+`/crew:lead` or `$crew:lead`. Crew needs macOS, Ruby, Git, Rex and the
+configured providers. Install the role skills listed there.
 
 The Skills column uses Claude Code names. The `principles`, `practices`, `writing`, and `tuicr` skills can trigger on their own. The `git`, `thinking`, and `session` skills run only when you invoke them, in every harness: Claude Code and OpenCode read `disable-model-invocation: true`, and Codex reads `agents/openai.yaml` in each skill.
 
@@ -111,6 +107,7 @@ codex plugin add thinking@agents-vstack
 codex plugin add practices@agents-vstack
 codex plugin add writing@agents-vstack
 codex plugin add session@agents-vstack
+codex plugin add crew@agents-vstack
 ```
 
 Start a new Codex session to load the skills. Skills are named `plugin:skill`, the same as in Claude Code.

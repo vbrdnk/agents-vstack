@@ -1,0 +1,16 @@
+{
+  "name": "system",
+  "version": "1.0.0",
+  "description": "Mac maintenance skills: find and remove what an uninstalled app or CLI tool left behind",
+  "author": {
+    "name": "Vladyslav Burdeniuk"
+  },
+  "license": "MIT",
+  "keywords": ["system", "macos", "cleanup", "uninstall", "leftovers", "homebrew"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "System",
+    "shortDescription": "Find and remove leftovers of uninstalled apps and tools",
+    "developerName": "Vladyslav Burdeniuk"
+  }
+}

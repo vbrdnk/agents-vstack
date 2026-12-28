@@ -55,6 +55,12 @@
       "description": "Delegate a feature or behavior fix to a team of subagents: lead, architect, researcher, developer, junior, tester, reviewer, and debater",
       "source": "./plugins/crew",
       "category": "productivity"
+    },
+    {
+      "name": "system",
+      "description": "Mac maintenance skills: find and remove what an uninstalled app or CLI tool left behind",
+      "source": "./plugins/system",
+      "category": "productivity"
     }
   ],
   "renames": {

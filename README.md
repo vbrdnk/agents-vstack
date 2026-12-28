@@ -29,6 +29,7 @@ A personal marketplace of reusable AI agent skills.
 | | `/session:reflect` | Turn durable learnings from the session into proposed skill edits |
 | | `/session:handoff` | Write a handoff document so a fresh agent can continue this session's work |
 | `crew` | `/crew:lead` | Delegate a feature or behavior fix to a team of subagents with a plan approval gate and commits only on a run branch (Claude Code only) |
+| `system` | `/system:cleanup` | Find what an uninstalled app or CLI tool left behind, and delete it after you confirm (macOS only) |
 
 `practices` skills build on `principles`, so install both.
 
@@ -40,7 +41,7 @@ A personal marketplace of reusable AI agent skills.
 
  It runs in Claude Code only: Codex does not load subagents from plugins, and OpenCode lists `lead` as a skill but cannot spawn the `crew:*` agents.
 
-The Skills column uses Claude Code names. The `principles`, `practices`, `writing`, and `tuicr` skills can trigger on their own. The `git`, `thinking`, and `session` skills run only when you invoke them, in every harness: Claude Code and OpenCode read `disable-model-invocation: true`, and Codex reads `agents/openai.yaml` in each skill.
+The Skills column uses Claude Code names. The `principles`, `practices`, `writing`, and `tuicr` skills can trigger on their own. The `git`, `thinking`, `session`, and `system` skills run only when you invoke them, in every harness: Claude Code and OpenCode read `disable-model-invocation: true`, and Codex reads `agents/openai.yaml` in each skill.
 
 ## Claude Code
 
@@ -63,6 +64,7 @@ claude plugin install practices@agents-vstack
 claude plugin install writing@agents-vstack
 claude plugin install session@agents-vstack
 claude plugin install crew@agents-vstack
+claude plugin install system@agents-vstack
 ```
 
 Run `/reload-plugins` after installation. Restart Claude Code only if the skills still do not appear.
@@ -81,6 +83,7 @@ claude plugin update practices@agents-vstack
 claude plugin update writing@agents-vstack
 claude plugin update session@agents-vstack
 claude plugin update crew@agents-vstack
+claude plugin update system@agents-vstack
 ```
 
 Only run the `plugin update` command for plugins whose versions changed.
@@ -111,6 +114,7 @@ codex plugin add thinking@agents-vstack
 codex plugin add practices@agents-vstack
 codex plugin add writing@agents-vstack
 codex plugin add session@agents-vstack
+codex plugin add system@agents-vstack
 ```
 
 Start a new Codex session to load the skills. Skills are named `plugin:skill`, the same as in Claude Code.
@@ -158,7 +162,7 @@ Codex has no validate command. Install every plugin from the local marketplace i
   mkdir -p ~/.cache
   export CODEX_HOME="$(mktemp -d -p ~/.cache)"
   codex plugin marketplace add ./
-  for p in git tuicr principles thinking practices writing session; do
+  for p in git tuicr principles thinking practices writing session system; do
     codex plugin add "$p@agents-vstack" || exit 1
   done
   codex plugin list
@@ -197,6 +201,7 @@ claude --plugin-dir ./plugins/thinking
 claude --plugin-dir ./plugins/practices
 claude --plugin-dir ./plugins/writing
 claude --plugin-dir ./plugins/session
+claude --plugin-dir ./plugins/system
 ```
 
 ## tuicr requirements and attribution

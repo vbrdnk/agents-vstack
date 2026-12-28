@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "system",
+  "displayName": "System",
+  "description": "Mac maintenance skills: find and remove what an uninstalled app or CLI tool left behind",
+  "version": "1.0.0",
+  "author": {
+    "name": "Vladyslav Burdeniuk"
+  },
+  "license": "MIT",
+  "keywords": ["system", "macos", "cleanup", "uninstall", "leftovers", "homebrew"]
+}
